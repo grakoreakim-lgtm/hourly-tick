@@ -1,0 +1,20 @@
+name: tick
+on:
+  schedule:
+    - cron: "7 0-13 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: tick
+        env:
+          T: ${{ secrets.DISPATCH_TOKEN }}
+          R: ${{ secrets.TARGET }}
+        run: |
+          if [ -z "$T" ] || [ -z "$R" ]; then echo "not configured"; exit 0; fi
+          curl -fsS -o /dev/null -w "%{http_code}\n" -X POST \
+            -H "Authorization: Bearer $T" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$R/actions/workflows/post.yml/dispatches" \
+            -d '{"ref":"main","inputs":{"mode":"auto"}}'
